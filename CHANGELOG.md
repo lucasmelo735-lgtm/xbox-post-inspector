@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5-dev — integridade experimental
+
+- CRC32 por quadro, identificador de boot e ACK individual no lugar do cumulativo.
+- Fallback preserva eventos após perda de conexão negociada; diagnóstico distingue retransmissões, lacunas, overflow e conflitos.
+- Testes automatizados de CRC, fragmentação e deduplicação.
+- Ainda requer compilação e validação de USB, I2C e SD.
+
 ## 0.4-dev — experimental
 
 - Fila SPSC de 4096 eventos, sequência, timestamp absoluto do leitor, contador de overflow.

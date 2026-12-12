@@ -278,6 +278,7 @@ void setup() {
     }
 #endif
     Serial.begin(SERIAL_BAUD);
+    upstation.begin();
     if (!cfg.begin()) {
         Serial.println("Failed to load config");
     }
@@ -415,13 +416,11 @@ void loop() {
         }
     }
 
-    // Check for CTRL+C
-    if (runtimeState.getCurrentState() != STATE_RETURN_TO_REPL
-        && runtimeState.getCurrentState() != STATE_REPL
-        && Serial.available())
+    // Drain a bounded batch so ACK traffic cannot starve behind serial output.
+    for (unsigned i=0; i<256 && runtimeState.getCurrentState()==STATE_POST_MONITOR && Serial.available(); ++i)
     {
         int ch = Serial.read();
-        if (upstation.consume(ch)) return;
+        if (upstation.consume(ch)) continue;
 
         switch (ch) {
             case CTRL_C:
