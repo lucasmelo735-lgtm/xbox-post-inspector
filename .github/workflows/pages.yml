@@ -1,0 +1,62 @@
+name: Publish beta web app
+on:
+  push:
+    branches: [develop]
+    paths:
+      - 'web/**'
+      - 'database/**'
+      - 'tests/web.test.cjs'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-beta
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate application and database
+        run: node tests/web.test.cjs
+      - name: Prepare public beta (web only)
+        run: |
+          mkdir -p _site
+          python3 - <<'PY'
+          from pathlib import Path
+          html = Path('web/index.html').read_text(encoding='utf-8')
+          assert '<head>' in html
+          html = html.replace('<head>', '<head><meta name="robots" content="noindex,nofollow">', 1)
+          Path('_site/index.html').write_text(html, encoding='utf-8')
+          PY
+          cp database/LICENSE _site/XboxResearch-LICENSE.txt
+          printf 'User-agent: *\nDisallow: /\n' > _site/robots.txt
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
