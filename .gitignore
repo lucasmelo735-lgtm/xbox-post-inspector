@@ -1,0 +1,8 @@
+firmware/.pio/
+firmware/.vscode/
+__pycache__/
+node_modules/
+dist/
+*.uf2
+*.log
+logs/
