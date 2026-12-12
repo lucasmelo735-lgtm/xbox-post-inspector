@@ -2,38 +2,41 @@ name: RP2040 firmware CI
 on:
   push:
     branches: [main, develop]
-    paths:
-      - 'firmware/**'
-      - '.github/workflows/firmware.yml'
+    paths: ['firmware/**','tests/queue_test.cpp','.github/workflows/firmware.yml']
   pull_request:
-    paths:
-      - 'firmware/**'
-      - '.github/workflows/firmware.yml'
+    paths: ['firmware/**','tests/queue_test.cpp','.github/workflows/firmware.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
+  queue-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: g++ -std=c++17 -Wall -Wextra -Werror -O2 -pthread tests/queue_test.cpp -o /tmp/queue_test && /tmp/queue_test
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [pico, pico_sd]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Install PlatformIO
-        run: python -m pip install platformio==6.1.18
-      - name: Compile Raspberry Pi Pico (RP2040)
-        run: pio run -d firmware -e pico
+      - run: python -m pip install platformio==6.1.18
+      - name: Compile RP2040
+        run: pio run -d firmware -e ${{ matrix.env }}
       - name: Package UF2 and license
         run: |
           mkdir -p dist
-          cp firmware/.pio/build/pico/firmware.uf2 dist/upstation-post-rp2040.uf2
+          cp firmware/.pio/build/${{ matrix.env }}/firmware.uf2 dist/upstation-post-${{ matrix.env }}.uf2
           cp firmware/LICENSE dist/LICENSE.txt
           python - <<'PY'
           import pathlib, struct
-          p = pathlib.Path('dist/upstation-post-rp2040.uf2')
-          data = p.read_bytes()
+          data = next(pathlib.Path('dist').glob('*.uf2')).read_bytes()
           assert data and len(data) % 512 == 0
           for i in range(0, len(data), 512):
               block = data[i:i+512]
@@ -44,6 +47,6 @@ jobs:
           (cd dist && sha256sum *.uf2 > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:
-          name: upstation-post-rp2040
+          name: upstation-post-${{ matrix.env }}
           path: dist/
           if-no-files-found: error

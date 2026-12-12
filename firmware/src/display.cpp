@@ -18,6 +18,8 @@ bool Display::begin() {
     Wire1.begin(); // pins fixed in hardware, not configurable
 #endif
 
+    Wire1.beginTransmission(address);
+    if (Wire1.endTransmission() != 0) return false;
     display.setI2CAddress(address << 1);
     display.begin();
 

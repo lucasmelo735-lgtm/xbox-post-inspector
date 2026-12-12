@@ -1,7 +1,7 @@
-# Salvamento no computador (v0.3-dev)
+# Salvamento no computador (v0.4-dev)
 
-Autorize uma pasta no Chrome/Edge antes de abrir a serial. Cada conexão gera um TXT RAW exclusivo, com horário UTC, modelo, OS opcional e identificador aleatório. A aplicação confirma o offset somente após fechar o arquivo; falha mantém dados em RAM e exibe erro. A opção de tentar novamente repete o mesmo bloco. Não há garantia de persistência em queda de energia, fechamento abrupto, ou falhas fora do navegador. A permissão da pasta é por abertura da página nesta versão. A exportação manual continua disponível.
+Autorize uma pasta no Chrome/Edge antes de abrir a serial. Cada conexão gera um TXT RAW exclusivo, com horário UTC, modelo, OS opcional e identificador aleatório. A aplicação confirma o offset somente após fechar o arquivo; falha mantém dados em RAM e exibe erro. A opção de tentar novamente repete o mesmo bloco. A permissão é por abertura da página nesta versão. A exportação manual continua disponível.
 
-O log salvo é o texto recebido pela serial, incluindo mensagens de firmware. Não inclui dados importados nem interpretações; estas permanecem exportáveis pelo botão Exportar análise. Não há envio de logs ao servidor.
+Com UP1, a aplicação envia heartbeat SAVE quando a pasta foi autorizada e ACK do último código completo efetivamente persistido. Em falha do PC, para o heartbeat para permitir fallback. Sem pasta, LIVE é leitura sem garantia de persistência no PC. A captura com PicoDurangoPOST original permanece disponível, sem ACK.
 
-Ainda pendente: ACK de persistência entre aplicativo e firmware, SD e teste de hardware.
+O TXT salvo é o texto recebido pela serial, incluindo mensagens de firmware. Não inclui dados importados nem interpretações, exportáveis separadamente. Não há envio de logs ao servidor. Não feche a página até confirmar a gravação. A aplicação não garante recuperação após falha de energia ou dispositivo. Testes automatizados de software não substituem testes físicos de USB, I2C e cartão.

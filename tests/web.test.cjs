@@ -6,6 +6,12 @@ const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 new vm.Script(script); // Syntax check of complete browser script.
 const code = html.split('/* BEGIN PC LOGGER */')[1].split('/* END PC LOGGER */')[0];
 const PcLog = vm.runInNewContext(code+'\nPcLog',{TextEncoder});
+const seqCode=script.slice(script.indexOf('function committedSequence('),script.indexOf('async function sendUp1('));
+const seq=vm.runInNewContext(seqCode+'\ncommittedSequence');
+let a=seq('SMC: 0xe089 (+0.000 mS) [UP1 seq=12 us=345 dropped=0]');
+assert.equal(a.seq,null);
+let b=seq('\r\n',a.tail);assert.equal(b.seq,12);
+assert.equal(seq('SMC: 0xe089 (+0.000 mS)\n').seq,null);
 const {post,masks}=JSON.parse(script.match(/const bundledDB=(.*);\n/)[1]);
 assert.equal(post,fs.readFileSync('database/postcodes.csv','utf8'));
 assert.equal(masks,fs.readFileSync('database/errormasks.csv','utf8'));

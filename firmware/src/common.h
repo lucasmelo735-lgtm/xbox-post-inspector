@@ -2,7 +2,7 @@
 
 #include <Arduino.h>
 #include <Wire.h>
-#include <cppQueue.h>
+#include "post_ring.h"
 #include "codes.h"
 #include "display.h"
 #include "platform.h"
@@ -15,7 +15,7 @@
 #define MAX6958_REGISTER_SIZE 0x25
 
 /* POST Code storage */
-#define POST_MAX_QUEUE_SIZE 30
+#define POST_MAX_QUEUE_SIZE 4096
 
 #define CTRL_C 3
 
@@ -118,8 +118,8 @@ public:
     inline void setCurrentState(State state) { currentState = state; }
     inline State getCurrentState() { return currentState; }
 
-    inline void setRegister(uint8_t reg, uint8_t value) { registers[reg] = value; }
-    inline uint8_t getRegister(uint8_t reg) { return registers[reg]; }
+    inline void setRegister(uint8_t reg, uint8_t value) { if (reg < MAX6958_REGISTER_SIZE) registers[reg] = value; }
+    inline uint8_t getRegister(uint8_t reg) { return reg < MAX6958_REGISTER_SIZE ? registers[reg] : 0; }
 
     inline void resetTimestamp() { prevPrintedTimestamp = 0; }
     inline uint64_t nextPrintedTimestampDelta(uint64_t ts) {
@@ -134,16 +134,10 @@ public:
     inline uint8_t getXboxSclPin() { return xboxSclPin; }
     inline void setXboxI2CPins(uint8_t sda, uint8_t scl) { xboxSdaPin = sda; xboxSclPin = scl; }
 
-    inline bool isPostCodeQueueFull() { return _postCodeQueue.isFull(); }
-    inline bool isPostCodeQueueEmpty() { return _postCodeQueue.isEmpty(); }
-
-    inline bool popPostCode(SegmentData *segDataOut) {
-        if (_postCodeQueue.getCount() > 0) {
-            return _postCodeQueue.pop((SegmentData*)segDataOut);
-        }
-        return false;
-    }
-    inline void clearPostCodeQueue() { _postCodeQueue.clean(); }
+    inline bool isPostCodeQueueEmpty() { return _postCodeQueue.empty(); }
+    inline bool peekPostCode(uint32_t offset, SegmentData& out) { return _postCodeQueue.peek(offset, out); }
+    inline bool popPostCode(SegmentData *out) { return _postCodeQueue.pop(*out); }
+    inline uint32_t droppedPostCodes() const { return _postCodeQueue.dropped(); }
 
     inline void setSegmentCode(uint8_t segmentByte, uint16_t codeWord) {
         SegmentByte seg(segmentByte);
@@ -199,8 +193,9 @@ public:
     inline void enqueueCode() {
         SegmentData segData = {
             .code = assembleCode(codeWords),
-            .flavor = currSegment.flavor(),
             .timestamp = now_us64(),
+            .sequence = ++sequence_,
+            .flavor = currSegment.flavor(),
         };
         pushPostCode(&segData);
         putCodeCache(segData.flavor, segData.code);
@@ -235,13 +230,10 @@ private:
 
     Display  _display;
     // Create a queue for POST codes
-    cppQueue _postCodeQueue;
+    PostRing<SegmentData, POST_MAX_QUEUE_SIZE> _postCodeQueue;
+    uint32_t sequence_ = 0;
 
-    inline void pushPostCode(SegmentData* segData) {
-        if (!isPostCodeQueueFull()) {
-            _postCodeQueue.push(segData);
-        }
-    }
+    inline void pushPostCode(SegmentData* segData) { _postCodeQueue.push(*segData); }
     
     inline bool putCodeCache(CodeFlavor flavor, uint64_t code) {
         uint8_t index = getCodeIndexForFlavor(flavor);

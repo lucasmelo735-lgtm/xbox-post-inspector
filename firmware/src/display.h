@@ -38,12 +38,6 @@ public:
         address = i2cAddress;
         currentRotation = DISPLAY_LANDSCAPE;
         // Up to 16 hex digits (uint64_t) + newline + NUL
-        codeBuf = (char *) calloc(1, CODEBUF_SZ);
-    }
-    ~Display() {
-        if (codeBuf != NULL) {
-            free(codeBuf);
-        }
     }
     bool begin();
 
@@ -109,5 +103,5 @@ private:
     bool mirrored = false;
     bool initialized = false;
     int16_t cursorY = 0;
-    char *codeBuf = NULL;
+    char codeBuf[CODEBUF_SZ] = {};
 };

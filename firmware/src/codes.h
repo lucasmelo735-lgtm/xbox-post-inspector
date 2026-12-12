@@ -24,8 +24,9 @@ enum CodeFlavor: uint8_t {
 
 typedef struct {
     uint64_t code;
-    CodeFlavor flavor;
     uint64_t timestamp;
+    uint32_t sequence;
+    CodeFlavor flavor;
 } SegmentData, *PSegmentData;
 
 class SegmentByte {

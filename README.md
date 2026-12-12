@@ -2,32 +2,37 @@
 
 Ferramenta de bancada para captura e interpretação de códigos POST de Xbox One e Series, desenvolvida pela UPStation Games.
 
-## Estado atual
+## Branches
 
-- `web/index.html`: protótipo v0.2, com Web Serial, importação de logs e interpretação inicial. Comunicação física ainda não validada.
-- Firmware personalizado, armazenamento automático e banco completo: pendentes.
+- main: protótipo v0.2 preservado.
+- develop: versão experimental v0.4-dev. Não usar em diagnóstico definitivo até validação.
 
-## Uso inicial
+## Uso
 
-Abra `web/index.html` no Chrome ou Edge em contexto seguro. Conecte um RP2040 com PicoDurangoPOST 0.4.1, selecione o modelo do console e a porta serial. Não abra outro monitor serial simultaneamente. Valide a versão e capture o log. Use a exportação disponível no protótipo.
+Abra web/index.html no Chrome ou Edge em contexto seguro (HTTPS ou localhost, ou arquivo local quando suportado). Autorize a pasta para salvamento automático, selecione modelo e porta serial. Feche outros monitores seriais. O banco público está integrado offline; sincronização online e importação CSV continuam disponíveis. Consulte hipóteses e confirme por medições.
 
-## Arquitetura planejada
+## Firmware
 
-- `web/`: interface, captura serial, interpretação e armazenamento no PC.
-- `firmware/`: firmware RP2040 baseado no PicoDurangoPOST, preservando a licença e os avisos de terceiros.
-- `database/`: dados públicos separados de hipóteses e reparos confirmados da UPStation.
-- `hardware/`: conexão POST e módulo microSD SPI opcional.
-- `tests/`: logs de referência anonimizados e testes automatizados.
-- `docs/`: protocolo, arquitetura e procedimentos de bancada.
+Base PicoDurangoPOST 0.4.1 do Xbox One Research Project, licença MIT. Consulte firmware/UPSTREAM.md e firmware/LICENSE. Build RP2040 com PlatformIO:
 
-## Escopo acordado
+```sh
+pio run -d firmware -e pico
+pio run -d firmware -e pico_sd
+```
 
-Captura POST com buffer e contador de perdas, timestamps e armazenamento automático no computador quando o aplicativo estiver conectado e apto a salvar. Sem aplicativo, usar microSD opcional enquanto o RP2040 permanecer alimentado. Sem cartão, sinalizar a limitação do buffer. Sem analisador lógico ou medição de tensões.
+O workflow gera UF2 e checksums como artifacts (se o build concluir). O primeiro é para RP2040 sem cartão; o segundo ativa SPI1 microSD opcional. Código experimental, sem validação física. Para firmware original veja commit f138df7.
 
-## Referências
+## Estrutura
 
-- https://github.com/xboxoneresearch/PicoDurangoPOST
-- https://github.com/xboxoneresearch/errorcodes
-- https://errors.xboxresearch.com/
+- web/: aplicativo HTML independente e banco integrado.
+- firmware/: fontes e configuração do RP2040.
+- database/: CSVs originais do Xbox Research, com licença.
+- hardware/: pinout e ligação do microSD opcional.
+- tests/: testes automatizados do logger e da fila.
+- docs/: protocolo e armazenamento.
 
-Não tratar códigos isolados como diagnóstico confirmado. Preservar logs brutos e indicar hipóteses, fontes e compatibilidade por modelo.
+## Escopo
+
+Captura POST, buffer ampliado e contador de perdas, tempo monotônico, salvamento automático no PC quando o aplicativo confirmar a escrita e microSD opcional em modo autônomo. Sem analisador lógico ou medição de tensões. Falhas, duplicatas e lacunas são possíveis; preservar logs brutos e validar hipóteses por modelo. O gerenciador SD via USB e banco de reparos confirmados são etapas futuras.
+
+Referências: https://github.com/xboxoneresearch/PicoDurangoPOST ; https://github.com/xboxoneresearch/errorcodes ; https://errors.xboxresearch.com/

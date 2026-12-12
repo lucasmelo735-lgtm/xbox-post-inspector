@@ -7,6 +7,7 @@
 #include "codes.h"
 #include "config.h"
 #include "platform.h"
+#include "upstation_monitor.h"
 
 #ifndef __FW_VERSION__
 #define FW_VERSION "unknown version"
@@ -45,6 +46,7 @@ Display display(SSD1306_DISP_ADDRESS, PIN_SDA_DISP, PIN_SCL_DISP, displayInstanc
 
 Config cfg;
 RuntimeState runtimeState(display);
+UpstationMonitor upstation(runtimeState);
 
 void print(const char* header, const char *text, int durationMs = 0) {
     Serial.printf("%s: %s\r\n", header, text);
@@ -195,7 +197,7 @@ void core1_receiveI2cData(int howMany) {
     uint16_t codeWord = 0;
     while (Wire.available()) {
         recvd_byte = Wire.read();
-        if (reg == -1 || reg == FactoryReserved || reg == MAX6958_REGISTER_SIZE) {
+        if (reg == -1 || reg == FactoryReserved || reg >= MAX6958_REGISTER_SIZE) {
             // First byte of a packet is the CMD / target register address
             // NOTE: Register Configuration (0x04) is always sent alone
             // If we are at Register FactoryReserved (0x05), we read the register/command again, as it will be the start of a new packet
@@ -242,8 +244,7 @@ void loop1() {
     uint8_t msgType = msg & 0xFF;
     switch (msgType) {
         case RESET_TIMESTAMP:
-            runtimeState.resetTimestamp();
-            runtimeState.clearPostCodeQueue();
+            // Timestamp/queue cursors are owned by the consumer; do not clear from core 1.
             break;
         case SET_I2C0_PINS: {
             // Decode packed pins from message value
@@ -302,7 +303,7 @@ void setup() {
     }
 
     printFwVersion(true);
-    Serial.println("POST Reader I2C");
+    Serial.println("UPStation POST Reader I2C (based on PicoDurangoPOST)");
 
     platformStartCore1();
 }
@@ -314,6 +315,7 @@ void loop() {
         case STATE_RETURN_TO_REPL:
             if (postMonitorRunning) {
                 postMonitorRunning = false;
+                upstation.resetLink();
             }
 
             runtimeState.setCurrentState(STATE_REPL);
@@ -327,17 +329,13 @@ void loop() {
         case STATE_POST_MONITOR:
             if (!postMonitorRunning) {
                 postMonitorRunning = true;
-                sendMessageToCore1(RESET_TIMESTAMP);
+                runtimeState.resetTimestamp();
+                upstation.resetTime();
                 runtimeState.display()->clear();
                 Serial.println("Entering POST monitoring mode. Press CTRL+C to exit.");
             }
 
-            // Process all codes in the queue
-            while (!runtimeState.isPostCodeQueueEmpty()) {
-                if(runtimeState.popPostCode(&currentSegData)) {
-                    printCode(currentSegData.code, currentSegData.flavor, currentSegData.timestamp);
-                }
-            }
+            upstation.tick();
             break;
         case STATE_LAST_CODES:
             Serial.println("--- Last codes ---");
@@ -401,6 +399,8 @@ void loop() {
             char msg[64];
             if (!platformSupportsI2C0PinChange()) {
                 print("Error", "I2C0 pins are fixed in hardware on this platform");
+            } else if (UPSTATION_HAS_SD && (pendingI2C0Sda == 8 || pendingI2C0Scl == 9)) {
+                print("Error", "GPIO8/9 are reserved for microSD in this build");
             } else if (!isValidI2C0Pins(pendingI2C0Sda, pendingI2C0Scl)) {
                 snprintf(msg, sizeof(msg), "SDA=%u SCL=%u is not a valid I2C0 pin pair", pendingI2C0Sda, pendingI2C0Scl);
                 print("Error", msg);
@@ -421,13 +421,15 @@ void loop() {
         && Serial.available())
     {
         int ch = Serial.read();
+        if (upstation.consume(ch)) return;
 
         switch (ch) {
             case CTRL_C:
                 runtimeState.setCurrentState(STATE_RETURN_TO_REPL);
                 break;
             case 'r':
-                sendMessageToCore1(RESET_TIMESTAMP);
+                runtimeState.resetTimestamp();
+                upstation.resetTime();
                 Serial.println("Resetting timestamp");
                 break;
             case 'l':
