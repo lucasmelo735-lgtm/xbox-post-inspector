@@ -32,10 +32,32 @@ assert.equal(integrity.summary().conflicts,1);
 assert(integrity.accept(parseUpFrame(frame(1,'fedcba9876543210',100,'e089',5).trimEnd())));
 assert.equal(integrity.summary().boots,2);
 assert.equal(integrity.summary().deviceLoss,5);
+const sdCode=html.split('/* BEGIN SD PROTOCOL */')[1].split('/* END SD PROTOCOL */')[0];
+const {SdMux,sdParseReply,sdParseList,sdFetchFile}=vm.runInNewContext(frameCode+'\n'+sdCode+'\n({SdMux,sdParseReply,sdParseList,sdFetchFile})');
+const sdReply=(id,payload)=>{const p='#UPSD '+id+' '+payload;return p+' crc='+crc32Ascii(p)+'\r\n';};
+const wire='SMC: 0xe089 (+0.000 mS)\r\n'+sdReply('1234abcd','LIST - POST0001.TXT,1025,0')+'CPU: 0x12\r\n>> ';
+for(let step=1;step<50;step++){
+ const mux=new SdMux();let raw='',replies=[];
+ for(let i=0;i<wire.length;i+=step){let x=mux.feed(wire.slice(i,i+step));raw+=x.raw;replies.push(...x.replies);}
+ assert.equal(raw,'SMC: 0xe089 (+0.000 mS)\r\nCPU: 0x12\r\n>> ');
+ assert.equal(replies.length,1);assert.equal(sdParseReply(replies[0]).id,'1234abcd');
+ assert.equal(sdParseReply(replies[0].replace('1025','1026')),null);
+}
+assert.equal(sdParseList('LIST - POST0001.TXT,1025,0',0).files[0].size,1025);
+assert.throws(()=>sdParseList('LIST - ../evil.TXT,1,0',0));
+assert.throws(()=>sdParseList('LIST 100 POST0001.TXT,1,0',0));
 const {post,masks}=JSON.parse(script.match(/const bundledDB=(.*);\n/)[1]);
 assert.equal(post,fs.readFileSync('database/postcodes.csv','utf8'));
 assert.equal(masks,fs.readFileSync('database/errormasks.csv','utf8'));
 (async()=>{
+ const sample=Uint8Array.from({length:2051},(_,i)=>i%256),file={name:'POST0001.TXT',size:sample.length,active:false};
+ const request=async command=>{const [,name,p,size]=command.split(' ');let at=Number(p);let hex=Buffer.from(sample.slice(at,at+1024)).toString('hex')||'-';return 'DATA '+name+' '+at+' '+size+' '+hex;};
+ assert.deepEqual(Array.from(await sdFetchFile(file,request)),Array.from(sample));
+ assert.equal((await sdFetchFile({name:file.name,size:0},async()=> 'DATA '+file.name+' 0 0 -')).length,0);
+ await assert.rejects(()=>sdFetchFile(file,async()=> 'DATA '+file.name+' 1 '+file.size+' 00'));
+ await assert.rejects(()=>sdFetchFile(file,async()=> 'DATA '+file.name+' 0 '+file.size+' 00'));
+ await assert.rejects(()=>sdFetchFile(file,request,()=>{},10));
+ await assert.rejects(()=>sdFetchFile(file,request,()=>{},10000,()=>true));
  let data=new Uint8Array(), exists=false, fail=false;
  const file={async createWritable(){let draft=Array.from(data);return {async write({position,data}){for(let i=0;i<data.length;i++)draft[position+i]=data[i]},async truncate(n){draft.length=n},async close(){if(fail)throw Error('disk full');data=Uint8Array.from(draft)},async abort(){}}}};
  const dir={async getFileHandle(n,opt){if(!exists&&!opt?.create){const e=Error('missing');e.name='NotFoundError';throw e;}exists=true;return file;}};

@@ -101,11 +101,11 @@ details[open]>summary{color:var(--text)}
 textarea{width:100%;min-height:100px;resize:vertical;font:12px/1.6 ui-monospace,Consolas,monospace}
 footer{padding:16px 2px 0;color:var(--muted);font-size:11px}
 .savewarning{margin:0 0 12px;font-size:12px;color:var(--warn);overflow-wrap:anywhere}
-.hidden,[hidden]{display:none!important}
+.sd-files{overflow:auto;margin-top:10px;max-height:360px;border:1px solid var(--line);border-radius:7px}.sd-files td{vertical-align:middle}.sd-files button{font-size:12px;min-height:32px;padding:5px 9px}.sd-preview{height:auto;max-height:330px;min-height:60px;margin-top:9px}.hidden,[hidden]{display:none!important}
 @media(max-width:900px){.workspace{grid-template-columns:1fr}.settings-grid{grid-template-columns:1fr}.tablewrap,pre{height:360px}main{padding:15px 12px}header .inner{padding:12px}.summarybar{gap:7px 13px}.connection{padding:14px}}
 @media(max-width:480px){h1{font-size:21px}.field{width:100%}.field select{flex:1}.toolbar .spacer{display:none}.toolbar .state{width:100%}.brandname{font-size:14px}.header-actions{gap:6px}.header-actions .version{display:none}.log-actions .spacer{display:none}.log-actions .state{width:100%}}
 </style></head><body>
-<header><div class="inner"><div class="brand"><div class="logo" aria-hidden="true">UP</div><div><div class="brandname" translate="no">Xbox POST Inspector</div><div class="version" translate="no">UPStation Games · v0.6-dev</div></div></div><div class="header-actions"><button id="showSettings" class="ghost" aria-controls="advanced" aria-expanded="false">Configurações</button></div></div></header>
+<header><div class="inner"><div class="brand"><div class="logo" aria-hidden="true">UP</div><div><div class="brandname" translate="no">Xbox POST Inspector</div><div class="version" translate="no">UPStation Games · v0.7-dev</div></div></div><div class="header-actions"><button id="showSettings" class="ghost" aria-controls="advanced" aria-expanded="false">Configurações</button></div></div></header>
 <main>
 <section class="connection" aria-label="Conexão do leitor"><h1>Monitor POST</h1>
 <div class="toolbar"><label class="field" for="model">Console <select id="model"><option value="XOP">Xbox One FAT</option><option value="XOS">Xbox One S</option><option value="XOX">Xbox One X</option><option value="XSS">Xbox Series S</option><option value="XSX">Xbox Series X</option></select></label><button id="connect" class="primary">Conectar Pico</button><button id="disconnect" hidden disabled>Desconectar</button><span class="spacer"></span><span class="state" role="status"><span class="dot" id="dot"></span><span id="serialState">Desconectado</span></span></div>
@@ -130,7 +130,7 @@ footer{padding:16px 2px 0;color:var(--muted);font-size:11px}
 <section class="setting"><h3>Leitor / firmware</h3><label class="field">Baud <select id="baud"><option>115200</option></select></label><p class="note"><strong>PicoDurangoPOST</strong> · <span id="picoMode">Leitor desconectado</span><br><span id="fwVersion">Firmware não consultado</span></p><div class="bar" style="margin-top:10px"><button id="picoMenu" disabled>Menu / verificar</button><button id="picoVersion" disabled>Versão</button><button id="picoConfig" disabled>Configuração</button><button id="picoStart" disabled>Iniciar POST</button><button id="picoLast" disabled>Últimos códigos</button></div><p class="note">O menu interrompe o envio. Retome em Iniciar POST. Últimos códigos consulta apenas o cache do Pico.</p></section>
 <section class="setting"><h3>Integridade</h3><p class="note" id="up1State">Protocolo UP1: aguardando</p><p class="notice" id="integrityState" role="status">Integridade: aguardando eventos.</p><p class="note">Linhas recebidas: <span id="lineCount">0</span>. A tabela exibe os 1.500 eventos recentes; o log exportado preserva a sessão completa.</p></section>
 <section class="setting"><h3>Banco de códigos</h3><p class="note" id="dbStatus">Base inicial UPStation · cobertura limitada</p><div class="bar" style="margin-top:10px"><button id="sync">Sincronizar Xbox Research</button><button id="csv">Importar CSV</button><input type="file" id="csvFile" accept=".csv,text/csv" hidden><a href="https://github.com/xboxoneresearch/errorcodes" target="_blank" rel="noopener">Fonte ↗</a></div></section>
-<section class="setting full"><h3>Colar log ou carregar exemplo</h3><textarea id="paste" placeholder="Cole um log do Durango ou códigos separados por linha." aria-label="Log de entrada"></textarea><div class="line-actions" style="margin-top:8px"><button class="primary" id="analyze">Analisar log</button><button id="demo" class="ghost">Carregar exemplo</button></div><p class="note">O exemplo é sintético. A importação acrescenta uma captura à sessão; limpe antes de trocar de aparelho.</p></section>
+<section class="setting full" id="sdManager"><h3>Gerenciador microSD</h3><div class="line-actions"><button id="sdRefresh" disabled>Listar arquivos</button><button id="sdMore" disabled>Mais arquivos</button><button id="sdCancel" disabled>Cancelar transferência</button><span class="spacer"></span><span id="sdCapacity" class="state">Capacidade: —</span></div><p id="sdStatus" class="note" role="status">Conecte um Pico com firmware UPStation SD compatível.</p><div id="sdProgress" hidden style="margin-top:9px"><progress id="sdProgressBar" max="1" value="0" style="width:100%"></progress><span class="note" id="sdProgressText"></span></div><div id="sdFilesWrap" class="sd-files" hidden><table><thead><tr><th>Arquivo</th><th>Tamanho</th><th>Estado</th><th>Ações</th></tr></thead><tbody id="sdFiles"></tbody></table></div><details id="sdViewer" hidden><summary>Log armazenado no cartão</summary><h3 id="sdViewName">—</h3><p id="sdViewSummary" class="note"></p><pre id="sdAnalysis" class="sd-preview"></pre><details><summary>Log bruto</summary><pre id="sdRaw" class="sd-preview"></pre></details></details><p class="note">Prefira acessar os arquivos com o console desligado. Abrir ou baixar o arquivo ativo finaliza esse log; novos eventos vão para outro arquivo. A captura principal não é substituída. A exclusão é permanente e exige confirmação.</p></section><section class="setting full"><h3>Colar log ou carregar exemplo</h3><textarea id="paste" placeholder="Cole um log do Durango ou códigos separados por linha." aria-label="Log de entrada"></textarea><div class="line-actions" style="margin-top:8px"><button class="primary" id="analyze">Analisar log</button><button id="demo" class="ghost">Carregar exemplo</button></div><p class="note">O exemplo é sintético. A importação acrescenta uma captura à sessão; limpe antes de trocar de aparelho.</p></section>
 </div></details>
 <footer>Base: <a href="https://errors.xboxresearch.com/" target="_blank" rel="noopener">Xbox One Research Project</a> · <a href="https://github.com/xboxoneresearch/PicoDurangoPOST" target="_blank" rel="noopener">PicoDurangoPOST</a> · <a href="https://github.com/xboxoneresearch/errorcodes/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a> · Beta de bancada. Logs processados localmente.</footer>
 </main>
@@ -217,11 +217,202 @@ class CaptureIntegrity {
   }
 }
 /* END UP1 FRAME */
+/* BEGIN SD PROTOCOL */
+// Replies are ASCII lines with CRC over all characters before " crc=".
+function sdName(s){return /^POST(?!0000)\d{4}\.TXT$/.test(s);}
+function sdNumber(s){if(!/^\d+$/.test(s))throw Error('Número inválido');const n=Number(s);if(!Number.isSafeInteger(n))throw Error('Número fora do limite');return n;}
+function sdParseReply(line){
+  const m=line.match(/^(#UPSD ([0-9a-f]{8}) (.+)) crc=([0-9a-f]{8})$/);
+  if(!m||crc32Ascii(m[1])!==m[4])return null;
+  return {id:m[2],payload:m[3]};
+}
+// Preserve every ordinary serial byte, even a split REPL prompt.
+// Hold only the #UPSD prefix and complete SD replies, never feed them to POST/ACK.
+class SdMux {
+  constructor(){this.tail='';this.ordinary=false;this.discard=false;}
+  feed(text,finish=false){
+    let raw='',replies=[];
+    for(let at=0;at<text.length;){
+      const i=text.indexOf('\n',at),end=i<0?text.length:i+1,part=text.slice(at,end);at=end;
+      if(this.ordinary)raw+=part;
+      else if(!this.discard){
+        this.tail+=part;
+        if(!this.tail.startsWith('#UPSD ')&&!('#UPSD '.startsWith(this.tail))){
+          raw+=this.tail;this.tail='';this.ordinary=true;
+        }else if(this.tail.length>4096){this.tail='';this.discard=true;}
+      }
+      if(i>=0){
+        if(!this.ordinary&&!this.discard&&this.tail.startsWith('#UPSD '))replies.push(this.tail.replace(/\r?\n$/,''));
+        this.tail='';this.ordinary=false;this.discard=false;
+      }
+    }
+    if(finish){if(!this.discard&&this.tail&&!this.tail.startsWith('#UPSD '))raw+=this.tail;this.tail='';this.ordinary=false;this.discard=false;}
+    return {raw,replies};
+  }
+}
+function sdParseList(payload,cursor){
+  const [tag,next,...items]=payload.split(' ');
+  if(tag!=='LIST'||next===undefined||items.length>16)throw Error('Lista inválida');
+  const more=next==='-'?null:sdNumber(next);
+  if(more!==null&&(more!==cursor+items.length||!items.length||more>9999))throw Error('Página inválida');
+  const files=items.map(x=>{const [name,size,active,...extra]=x.split(',');if(extra.length||!sdName(name)||!['0','1'].includes(active))throw Error('Arquivo inválido');return {name,size:sdNumber(size),active:active==='1'};});
+  if(new Set(files.map(f=>f.name)).size!==files.length)throw Error('Lista duplicada');
+  return {more,files};
+}
+async function sdFetchFile(file,request,onProgress=()=>{},limit=32*1024*1024,cancelled=()=>false){
+  if(!sdName(file.name)||!Number.isSafeInteger(file.size)||file.size<0||file.size>limit)throw Error('Arquivo acima do limite desta operação ou tamanho inválido');
+  const result=new Uint8Array(file.size);
+  let offset=0;
+  do{
+    if(cancelled())throw Error('Transferência cancelada');
+    const response=await request('READ '+file.name+' '+offset+' '+file.size);
+    const [tag,name,position,size,hex,...extra]=response.split(' ');
+    if(extra.length||tag!=='DATA'||name!==file.name||sdNumber(position)!==offset||sdNumber(size)!==file.size)throw Error('Bloco de arquivo inesperado');
+    const count=Math.min(1024,file.size-offset);
+    if(count===0?hex!=='-':typeof hex!=='string'||hex.length!==count*2||!/^[0-9a-f]+$/.test(hex))throw Error('Bloco incompleto');
+    for(let i=0;i<count;i++)result[offset+i]=parseInt(hex.slice(2*i,2*i+2),16);
+    offset+=count;onProgress(offset,file.size);
+  }while(offset<file.size);
+  return result;
+}
+/* END SD PROTOCOL */
+
 
 let up1Boot=null,up1Acks=[],up1Tail='',up1Busy=false;
 let integrity=new CaptureIntegrity(), activeBoot=null, activeBootBase=0;
+
+let sdMux=new SdMux(),sdSupported=false,sdPending=null,sdSending=false,sdBusy=false,sdCancelled=false,sdCursor=null,sdFiles=[],sdControlKey='';
+const sdError={CARD:'Cartão ausente, não montado ou com falha. Confira a ligação e reinicie o Pico.',DIR:'Falha ao listar o cartão.',ACTIVE:'O arquivo está em uso pelo gravador.',CHANGED:'O arquivo mudou. Atualize a lista antes de tentar novamente.',NOTFOUND:'Arquivo não encontrado.',READ:'Falha de leitura no cartão.',SYNC:'Falha ao sincronizar o arquivo ativo.',DELETE:'Não foi possível excluir o arquivo.',UNSUPPORTED:'Firmware sem suporte ao microSD.',COMMAND:'Comando não reconhecido.'};
+function sdStatus(text){$('sdStatus').textContent=text;}
+function sdAbort(reason){
+  if(sdPending){const p=sdPending;sdPending=null;clearTimeout(p.timer);p.reject(Error(reason));}
+}
+function sdReceive(line){
+  const response=sdParseReply(line);
+  if(!response||!sdPending||response.id!==sdPending.id)return;
+  const p=sdPending;sdPending=null;clearTimeout(p.timer);
+  if(response.payload.startsWith('ERR ')){const code=response.payload.slice(4);p.reject(Error(sdError[code]||('Erro do Pico: '+code)));}
+  else p.resolve(response.payload);
+}
+function sdReady(){return !!(reading&&serialPort&&up1Boot&&sdSupported&&picoMode==='monitor'&&!controlBusy);}
+function sdControls(force=false){
+  const ready=sdReady(),key=[ready,sdBusy,sdCursor,sdFiles.length].join('|');
+  if(!force&&key===sdControlKey)return;
+  sdControlKey=key;
+  $('sdRefresh').disabled=!ready||sdBusy;$('sdMore').disabled=!ready||sdBusy||sdCursor===null;$('sdCancel').disabled=!sdBusy;
+  for(const b of $('sdFiles').querySelectorAll('button'))b.disabled=!ready||sdBusy||b.dataset.active==='1';
+}
+function sdResetLink(){
+  sdAbort('Pico desconectado');sdSupported=false;sdCancelled=true;sdMux=new SdMux();sdCursor=null;sdFiles=[];
+  $('sdFiles').replaceChildren();$('sdFilesWrap').hidden=true;$('sdCapacity').textContent='Capacidade: —';
+  $('sdViewer').hidden=true;$('sdViewer').open=false;$('sdRaw').textContent='';$('sdAnalysis').textContent='';
+  sdStatus('Conecte um Pico com firmware UPStation SD compatível.');sdControls(true);
+}
+async function sdRequest(command,timeout=15000){
+  if(!sdReady()||sdPending||sdCancelled)throw Error('Leitor indisponível ou transferência cancelada');
+  const port=serialPort,boot=up1Boot;
+  const id=Array.from(crypto.getRandomValues(new Uint8Array(4)),x=>x.toString(16).padStart(2,'0')).join('');
+  sdSending=true;
+  let writer;
+  try{
+    const deadline=Date.now()+3000;
+    while(port.writable?.locked&&Date.now()<deadline){if(sdCancelled)throw Error('Transferência cancelada');await new Promise(r=>setTimeout(r,15));}
+    if(!sdReady()||serialPort!==port||up1Boot!==boot||sdCancelled||!port.writable||port.writable.locked)throw Error('Serial ocupada ou desconectada');
+    const response=new Promise((resolve,reject)=>{
+      sdPending={id,resolve,reject,timer:setTimeout(()=>sdAbort('Tempo de resposta esgotado. Confira o Pico e o cartão.'),timeout)};
+    });
+    response.catch(()=>{}); // A disconnect during write can reject before await.
+    writer=port.writable.getWriter();
+    await writer.write(new TextEncoder().encode('@UP1 SD '+boot+' '+id+' '+command+'\n'));
+    writer.releaseLock();writer=null;sdSending=false;
+    return await response;
+  }catch(e){sdAbort(e.message);throw e;}
+  finally{if(writer)writer.releaseLock();sdSending=false;}
+}
+function sdFormatSize(n){if(n<1024)return n+' B';if(n<1048576)return(n/1024).toFixed(1)+' KiB';if(n<1073741824)return(n/1048576).toFixed(1)+' MiB';return(n/1073741824).toFixed(2)+' GiB';}
+function sdRenderFiles(){
+  const body=$('sdFiles'),frag=document.createDocumentFragment();
+  for(const f of sdFiles){
+    const tr=document.createElement('tr');
+    for(const value of [f.name,sdFormatSize(f.size),f.active?'Gravando':'Fechado']){const td=document.createElement('td');td.textContent=value;tr.append(td);}
+    const cell=document.createElement('td'),actions=document.createElement('div');actions.className='line-actions';
+    for(const [label,action] of [['Abrir / analisar','open'],['Baixar','download'],['Excluir','delete']]){
+      const b=document.createElement('button');b.textContent=label;b.className='ghost';if(action==='delete'&&f.active)b.dataset.active='1';
+      b.onclick=()=>{if(action==='delete'){if(!window.confirm('Excluir permanentemente '+f.name+' do cartão?'))return;void sdRun(()=>sdDelete(f));}else void sdRun(()=>sdRead(f,action));};actions.append(b);
+    }
+    cell.append(actions);tr.append(cell);frag.append(tr);
+  }
+  body.replaceChildren(frag);$('sdFilesWrap').hidden=false;sdControls(true);
+}
+async function sdList(reset){
+  const cursor=reset?0:sdCursor;if(cursor===null)return;
+  if(reset){
+    sdFiles=[];sdCursor=null;sdRenderFiles();$('sdCapacity').textContent='Consultando capacidade…';
+    try{
+      const p=await sdRequest('INFO',45000);
+      const [tag,total,free,active,...extra]=p.split(' ');
+      if(tag!=='INFO'||extra.length||!(active==='-'||sdName(active)))throw Error('Resposta de capacidade inválida');
+      $('sdCapacity').textContent=sdFormatSize(sdNumber(total))+' · '+(free==='-'?'livre indisponível':sdFormatSize(sdNumber(free))+' livres');
+    }catch(e){$('sdCapacity').textContent='Capacidade indisponível';if(sdCancelled||!sdReady())throw e;}
+  }
+  const page=sdParseList(await sdRequest('LIST '+cursor),cursor);
+  const all=new Map(sdFiles.map(f=>[f.name,f]));for(const f of page.files)all.set(f.name,f);
+  sdFiles=[...all.values()].sort((a,b)=>a.name.localeCompare(b.name));sdCursor=page.more;
+  sdRenderFiles();sdStatus(sdFiles.length?sdFiles.length+' arquivo(s) listado(s)'+(sdCursor!==null?' · há mais arquivos.':'.'):'Nenhum log POST no cartão.');
+}
+function sdProgress(done,total){
+  $('sdProgress').hidden=false;$('sdProgressBar').max=Math.max(1,total);$('sdProgressBar').value=total?done:1;
+  $('sdProgressText').textContent=sdFormatSize(done)+' / '+sdFormatSize(total);
+}
+function sdAnalyzeText(file,text){
+  // Isolated history analysis: never modifies events, raw, PC logger or ACK state.
+  const quality=new CaptureIntegrity(),records=[];
+  let total=0,errors=0,unknown=0,first=null,last=null;
+  for(const line of text.split(/\r\n|\n|\r/)){
+    const e=parseLine(line);if(!e){if(line.includes('[UP1 ')&&(line.includes('boot=')||line.includes('crc=')))quality.corrupt++;continue;}
+    if(e.boot&&!quality.accept(e))continue;
+    const r=resolve(e);++total;if(r.error===null)++unknown;
+    const code='0x'+format(e.code),label=r.record?.name||'Sem definição';
+    if(r.error===true){++errors;if(!first)first=code;last=code;}
+    records.push((e.type||'?')+'  '+code+'  '+stateLabel(r)+'  '+label+(r.record?.description?' — '+r.record.description:''));
+    if(records.length>1500)records.shift();
+  }
+  const q=quality.summary();
+  $('sdViewName').textContent=file.name+' · '+models[$('model').value];
+  $('sdViewSummary').textContent=total+' eventos · '+errors+' erros · '+unknown+' sem classificação'+(last?' · primeiro erro '+first+' · último erro '+last:'')+(q.boots?' · lacunas '+q.gaps+' · descartes '+q.deviceLoss+' · duplicados '+q.duplicates+' · CRC inválido '+q.corrupt:'')+'. A análise mostra os últimos 1.500 eventos; os códigos não confirmam a causa.';
+  $('sdAnalysis').textContent=records.join('\n')||'Nenhum evento identificado para análise.';
+  $('sdRaw').textContent=text;$('sdViewer').hidden=false;$('sdViewer').open=true;
+}
+async function sdRead(file,action){
+  sdStatus('Transferindo '+file.name+'…');
+  sdProgress(0,file.size);
+  const bytes=await sdFetchFile(file,sdRequest,sdProgress,action==='open'?8*1024*1024:32*1024*1024,()=>sdCancelled);
+  if(sdCancelled)throw Error('Transferência cancelada');
+  if(action==='download')download(file.name,bytes);
+  else sdAnalyzeText(file,new TextDecoder().decode(bytes));
+  if(file.active){file.active=false;sdRenderFiles();}
+  sdStatus(action==='download'?'Transferência concluída: '+file.name:'Arquivo analisado separadamente: '+file.name);
+}
+async function sdDelete(file){
+  if(file.active)throw Error('Não é possível excluir um log ativo.');
+  const response=await sdRequest('DELETE '+file.name+' '+file.size);
+  if(response!=='DELETED '+file.name)throw Error('Confirmação de exclusão inválida');
+  sdFiles=sdFiles.filter(f=>f.name!==file.name);sdCursor=null;sdRenderFiles();$('sdCapacity').textContent='Atualize para consultar a capacidade';
+  if($('sdViewName').textContent.startsWith(file.name+' · ')){$('sdViewer').hidden=true;$('sdRaw').textContent='';$('sdAnalysis').textContent='';}
+  sdStatus(file.name+' excluído. Atualize a lista para verificar outros arquivos.');
+}
+async function sdRun(job){
+  if(sdBusy||!sdReady())return;
+  sdBusy=true;sdCancelled=false;sdControls(true);$('sdProgress').hidden=true;
+  try{await job();}catch(e){sdStatus('Falha: '+e.message);}
+  finally{sdBusy=false;sdControls(true);}
+}
+$('sdRefresh').onclick=()=>void sdRun(()=>sdList(true));
+$('sdMore').onclick=()=>void sdRun(()=>sdList(false));
+$('sdCancel').onclick=()=>{sdCancelled=true;sdAbort('Transferência cancelada');};
+
 async function sendUp1(){
-  if(!up1Boot||!pcCurrent||!reading||!serialPort?.writable||picoMode==='menu'||controlBusy||up1Busy||serialPort.writable.locked)return;
+  if(!up1Boot||!pcCurrent||!reading||!serialPort?.writable||picoMode==='menu'||controlBusy||up1Busy||sdSending||serialPort.writable.locked)return;
   if(pcCurrent.dir&&pcCurrent.error)return;
   const port=serialPort,boot=up1Boot,save=!!pcCurrent.dir;
   const batch=save?up1Acks.slice(0,32):[];
@@ -276,7 +467,7 @@ function beginPcSession(){
   };
   pcSessions.push(pcCurrent);refreshPcStatus();
 }
-function appendSerial(text,complete=false){if(pcCurrent)pcCurrent.append(text);append(text,complete);}
+function appendSerial(text,complete=false){const part=sdMux.feed(text,complete);if(pcCurrent)pcCurrent.append(part.raw);append(part.raw,complete);for(const line of part.replies)sdReceive(line);}
 async function endPcSession(){
   const s=pcCurrent;if(!s)return;
   await s.finish();pcCurrent=null;refreshPcStatus();
@@ -311,7 +502,7 @@ let picoMode='unknown',fwVersion='',controlBusy=false,snapshotMode=false,lastSna
 const stripAnsi=s=>s.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g,'');
 function beginCapture(){capture++;elapsedUs=null;firstTimed=true;snapshotMode=false;activeBoot=null;}
 function fmtMs(us){return us===null||us===undefined?'—':(us/1000).toFixed(3);}
-function updateControls(){const on=!!serialPort&&reading; $('picoMode').textContent=!on?'Leitor desconectado':({unknown:'Aguardando dados / modo não confirmado',monitor:'Monitorando POST',menu:'Menu do firmware'}[picoMode]);$('fwVersion').textContent=fwVersion?'FW: '+fwVersion:'Firmware não consultado';for(const id of ['picoMenu','picoVersion','picoConfig','picoStart','picoLast'])$(id).disabled=!on||controlBusy;for(const id of ['picoVersion','picoConfig','picoStart'])$(id).disabled||=picoMode!=='menu';$('picoLast').disabled||=picoMode!=='monitor';}
+function updateControls(){const on=!!serialPort&&reading; $('picoMode').textContent=!on?'Leitor desconectado':({unknown:'Aguardando dados / modo não confirmado',monitor:'Monitorando POST',menu:'Menu do firmware'}[picoMode]);$('fwVersion').textContent=fwVersion?'FW: '+fwVersion:'Firmware não consultado';for(const id of ['picoMenu','picoVersion','picoConfig','picoStart','picoLast'])$(id).disabled=!on||controlBusy;for(const id of ['picoVersion','picoConfig','picoStart'])$(id).disabled||=picoMode!=='menu';$('picoLast').disabled||=picoMode!=='monitor';sdControls();}
 let autoStartOnMenu=false;
 function setMode(m){
   picoMode=m;updateControls();
@@ -343,8 +534,8 @@ function ingest(line){
  lines++;let clean=stripAnsi(line).trim();
  if(reading&&clean==='>>'){setMode('menu');return;}
  if(reading&&/^#UP1 READY /.test(clean)){
-   const m=clean.match(/\bboot=([0-9a-f]{16}) ack=exact$/i);
-   if(m){const boot=m[1].toLowerCase();if(up1Boot!==boot){up1Boot=boot;up1Acks=[];up1Tail='';} $('up1State').textContent='UP1 verificado · '+clean.slice(11);setMode('monitor');void sendUp1();}
+   const m=clean.match(/\bboot=([0-9a-f]{16}) ack=exact(?: sdmgr=([01]))?$/i);
+   if(m){const boot=m[1].toLowerCase();if(up1Boot!==boot){sdAbort('Pico reiniciado');up1Boot=boot;up1Acks=[];up1Tail='';sdFiles=[];sdCursor=null;$('sdFiles').replaceChildren();$('sdFilesWrap').hidden=true;$('sdCapacity').textContent='Capacidade: —';$('sdViewer').hidden=true;} const support=m[2]==='1';if(support!==sdSupported){sdSupported=support;sdStatus(support?'Cartão acessível pelo USB. Clique em Listar arquivos.':'Este firmware não possui gerenciador SD; use a versão UPStation SD atualizada.');} $('up1State').textContent='UP1 verificado · '+clean.slice(11);setMode('monitor');sdControls(true);void sendUp1();}
    else {$('up1State').textContent='UP1 antigo: captura sem confirmação de persistência. Atualize o firmware.';}
  }
 
@@ -385,16 +576,16 @@ function render(){let q=integrity.summary();$('integrityState').textContent=q.bo
 function renderDiag(e,decoded,errs){let list=$('checks');list.replaceChildren();let li=s=>{let el=document.createElement('li');el.textContent=s;list.append(el);};if(!e){$('diagCode').textContent='—';$('diagCode').classList.remove('error');$('diagTag').textContent='Aguardando';$('diagName').textContent='Aguardando captura.';$('interpretation').textContent='Conecte o Pico ou importe um log para analisar os códigos.';$('sourceDesc').textContent='Nenhum registro selecionado.';li('Aguardando código.');}else{let r=resolve(e),code=format(e.code),record=r.record;let rule=rules[code];let eligible=rule&&['XOP','XOS'].includes($('model').value)&&(!e.type||e.type==='SMC')&&!r.ambiguous&&(!record||record.type==='SMC')&&r.error!==false;let guide=eligible?{...rule,...rule.by?.[$('model').value]}:null;$('diagCode').textContent='0x'+code;$('diagCode').classList.toggle('error',r.error===true);$('diagTag').textContent=stateLabel(r);$('diagName').textContent=(record?.type||e.type||'Tipo não identificado')+' · '+(record?.name||(r.ambiguous?'Definição ambígua':'Sem definição'))+(e.capture?' · captura '+e.capture+' · Δ '+fmtMs(e.deltaUs)+' ms · desde o primeiro evento '+fmtMs(e.elapsedUs)+' ms':'');$('interpretation').textContent=guide?guide.text:r.ambiguous?'Há mais de uma interpretação possível para este código. Confirme o tipo de evento antes de concluir o diagnóstico.':record&&r.error===false?'Etapa de progresso identificada. Este registro não é classificado como falha na base consultada.':record?'A base contém uma definição para este evento, mas ainda não há interpretação UPStation revisada em português para este modelo/código. Consulte a descrição original abaixo.':'Código sem correspondência nesta base para o modelo selecionado. Não é possível atribuir uma causa.';if(guide)guide.checks.forEach(li);else li('Correlacione o evento com a sequência, o sintoma e o esquema da placa.');$('sourceDesc').textContent=r.match.rows.length?r.match.rows.map(x=>`${x.name} · ${x.type} · ${r.match.kind}\n${x.description||'Sem descrição detalhada nesta fonte.'}\nFonte: ${x.source}`).join('\n\n'):'Sem correspondência. Sincronize ou importe a base pública.';}
 let counts={};for(let {e} of errs){let k=(e.type||resolve(e).record?.type||'?')+' '+format(e.code);counts[k]=(counts[k]||0)+1;}let summary=errs.length?`Primeiro erro reconhecido: ${format(errs[0].e.code)} (linha ${errs[0].e.line}).\nÚltimo erro reconhecido: ${format(errs.at(-1).e.code)} (linha ${errs.at(-1).e.line}).\nOcorrências: ${Object.entries(counts).map(([k,n])=>`${k} ×${n}`).join(' · ')}.`:events.length?'Nenhum erro classificado na sessão. Isso não comprova funcionamento normal.':'Sem dados de inicialização.';let unknown=decoded.filter(x=>x.r.error===null).length;if(unknown)summary+=`\n${unknown} evento(s) sem classificação de erro/progresso.`;if(events.length)summary+='\nSegmentos com eventos: '+new Set(events.map(e=>e.capture)).size+'. O tempo acumulado começa no primeiro evento observado; não inclui eventos anteriores à conexão.';if(Object.keys(lastSnapshot).length)summary+='\nCache consultado no Pico (não é sequência de start): '+Object.entries(lastSnapshot).map(([k,v])=>k+' 0x'+v).join(' · ');if(events.length>1500)summary+='\nA tabela exibe até 1.500 eventos filtrados; o log bruto e a exportação preservam a sessão completa.';$('context').textContent=summary+'\n'+$('integrityState').textContent;}
 function download(name,content){let url=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}));let a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-function report(){return ['UPStation Xbox POST Inspector · v0.6-dev','Modelo: '+models[$('model').value],'Base: '+($('dbStatus').textContent),'', $('context').textContent,'','EVENTOS (linha, captura, tipo, POST, delta ms, tempo relativo ms, estado, nome, descrição, boot, seq, us, descartes)',...events.map(e=>{let r=resolve(e);return `${e.line}\t${e.capture}\t${e.type||r.record?.type||'?'}\t0x${format(e.code)}\t${fmtMs(e.deltaUs)}\t${fmtMs(e.elapsedUs)}\t${stateLabel(r)}\t${r.record?.name||''}\t${r.record?.description||''}\t${e.boot||''}\t${e.seq??''}\t${e.us??''}\t${e.dropped??''}`;}),'','DIAGNÓSTICO SELECIONADO',$('diagCode').textContent,$('interpretation').textContent,...Array.from($('checks').children,x=>'- '+x.textContent),'','LOG BRUTO',raw].join('\n');}
+function report(){return ['UPStation Xbox POST Inspector · v0.7-dev','Modelo: '+models[$('model').value],'Base: '+($('dbStatus').textContent),'', $('context').textContent,'','EVENTOS (linha, captura, tipo, POST, delta ms, tempo relativo ms, estado, nome, descrição, boot, seq, us, descartes)',...events.map(e=>{let r=resolve(e);return `${e.line}\t${e.capture}\t${e.type||r.record?.type||'?'}\t0x${format(e.code)}\t${fmtMs(e.deltaUs)}\t${fmtMs(e.elapsedUs)}\t${stateLabel(r)}\t${r.record?.name||''}\t${r.record?.description||''}\t${e.boot||''}\t${e.seq??''}\t${e.us??''}\t${e.dropped??''}`;}),'','DIAGNÓSTICO SELECIONADO',$('diagCode').textContent,$('interpretation').textContent,...Array.from($('checks').children,x=>'- '+x.textContent),'','LOG BRUTO',raw].join('\n');}
 function serialStatus(on,text){
   $('dot').classList.toggle('on',on);$('serialState').textContent=text;
   $('connect').disabled=on;$('connect').hidden=on;
   $('disconnect').disabled=!on;$('disconnect').hidden=!on;
   $('model').disabled=on;updateControls();
 }
-async function connect(){if(!navigator.serial){say('Web Serial não disponível. Use Chrome ou Edge no computador, em HTTPS ou localhost; ou importe o log.');return;}if(serialPort)return;let candidate;try{candidate=await navigator.serial.requestPort();await candidate.open({baudRate:Number($('baud').value)});serialPort=candidate;reading=true;autoStartOnMenu=true;picoMode='unknown';fwVersion='';beginCapture();beginPcSession();serialStatus(true,'Conectado · aguardando POST');say('');let decoder=new TextDecoder();readJob=(async()=>{try{serialReader=serialPort.readable.getReader();while(reading){const {value,done}=await serialReader.read();if(done)break;if(value)appendSerial(decoder.decode(value,{stream:true}));}appendSerial(decoder.decode(),true);}catch(e){if(reading)say('Leitura serial interrompida: '+e.message);}finally{reading=false;if(serialReader){serialReader.releaseLock();serialReader=null;}try{await serialPort.close();}catch{}await endPcSession();serialPort=null;controlBusy=false;picoMode='unknown';serialStatus(false,'Desconectado');}})();}catch(e){say('Não foi possível abrir a porta: '+e.message+'. Feche o Durango se ele estiver usando a mesma COM.');}}
+async function connect(){if(!navigator.serial){say('Web Serial não disponível. Use Chrome ou Edge no computador, em HTTPS ou localhost; ou importe o log.');return;}if(serialPort)return;let candidate;try{candidate=await navigator.serial.requestPort();await candidate.open({baudRate:Number($('baud').value)});serialPort=candidate;reading=true;sdResetLink();autoStartOnMenu=true;picoMode='unknown';fwVersion='';beginCapture();beginPcSession();serialStatus(true,'Conectado · aguardando POST');say('');let decoder=new TextDecoder();readJob=(async()=>{try{serialReader=serialPort.readable.getReader();while(reading){const {value,done}=await serialReader.read();if(done)break;if(value)appendSerial(decoder.decode(value,{stream:true}));}appendSerial(decoder.decode(),true);}catch(e){if(reading)say('Leitura serial interrompida: '+e.message);}finally{reading=false;sdResetLink();if(serialReader){serialReader.releaseLock();serialReader=null;}try{await serialPort.close();}catch{}await endPcSession();serialPort=null;controlBusy=false;picoMode='unknown';serialStatus(false,'Desconectado');}})();}catch(e){say('Não foi possível abrir a porta: '+e.message+'. Feche o Durango se ele estiver usando a mesma COM.');}}
 async function disconnect(){reading=false;try{if(serialReader)await serialReader.cancel();await readJob;}catch{} }
-async function sendPico(action){if(!serialPort||!reading||controlBusy)return;const mode=picoMode;if(['version','config','post'].includes(action)&&mode!=='menu')return;if(action==='last'&&mode!=='monitor')return;controlBusy=true;updateControls();let writer;try{writer=serialPort.writable.getWriter();const bytes=new TextEncoder();if(action==='menu'){autoStartOnMenu=false;await writer.write(Uint8Array.of(3));await new Promise(resolve=>setTimeout(resolve,120));await writer.write(bytes.encode('\n'));say('Solicitado menu do Pico. Aguarde a confirmação do modo na barra.');}else if(action==='last'){await writer.write(bytes.encode('l'));say('Solicitado cache do Pico. Os códigos serão exibidos no contexto da sessão.');}else{await writer.write(bytes.encode(action+'\n'));say(action==='post'?'Solicitado reinício do monitor POST.':'Consulta '+action+' enviada ao Pico.');}}catch(e){say('Falha ao comunicar com o Pico: '+e.message);}finally{if(writer)writer.releaseLock();controlBusy=false;updateControls();}}
+async function sendPico(action){if(!serialPort||!reading||controlBusy||sdBusy)return;const mode=picoMode;if(['version','config','post'].includes(action)&&mode!=='menu')return;if(action==='last'&&mode!=='monitor')return;controlBusy=true;updateControls();let writer;try{writer=serialPort.writable.getWriter();const bytes=new TextEncoder();if(action==='menu'){autoStartOnMenu=false;await writer.write(Uint8Array.of(3));await new Promise(resolve=>setTimeout(resolve,120));await writer.write(bytes.encode('\n'));say('Solicitado menu do Pico. Aguarde a confirmação do modo na barra.');}else if(action==='last'){await writer.write(bytes.encode('l'));say('Solicitado cache do Pico. Os códigos serão exibidos no contexto da sessão.');}else{await writer.write(bytes.encode(action+'\n'));say(action==='post'?'Solicitado reinício do monitor POST.':'Consulta '+action+' enviada ao Pico.');}}catch(e){say('Falha ao comunicar com o Pico: '+e.message);}finally{if(writer)writer.releaseLock();controlBusy=false;updateControls();}}
 $('picoMenu').onclick=()=>sendPico('menu');$('picoVersion').onclick=()=>sendPico('version');$('picoConfig').onclick=()=>sendPico('config');$('picoStart').onclick=()=>sendPico('post');$('picoLast').onclick=()=>sendPico('last');
 function addImported(s){if(reading){say('Desconecte a porta serial antes de importar um log.');return;}if(!s.trim()){say('Nenhum texto para analisar.');return;}if(pending){ingest(pending);pending='';}if(raw&&!/[\r\n]$/.test(raw))raw+='\n';beginCapture();append(s,true);say('Log importado. Confira o conteúdo bruto e a classificação.');}
 $('connect').onclick=connect;$('disconnect').onclick=disconnect;$('sync').onclick=sync;$('csv').onclick=()=>$('csvFile').click();$('csvFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{importDB(await f.text(),'','CSV importado · '+f.name);say('Arquivo CSV importado.');}catch(e){say('Não foi possível importar: '+e.message);}finally{e.target.value='';}};

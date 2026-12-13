@@ -1,5 +1,6 @@
 #include "../firmware/src/post_ring.h"
 #include "../firmware/src/wire_protocol.h"
+#include "../firmware/src/sd_protocol.h"
 #include <cstring>
 #include <cassert>
 #include <thread>
@@ -7,6 +8,12 @@
 struct Event { uint32_t sequence; uint64_t payload; };
 int main(){
   assert(upCrc32("123456789",9)==0xcbf43926u);
+  assert(sdLogName("POST0001.TXT")&&!sdLogName("POST0000.TXT")&&!sdLogName("../evil.txt"));
+  assert(sdTokenHex("0123abcd",8)&&!sdTokenHex("0123ABCD",8));
+  uint64_t n=0;assert(sdUint("18446744073709551615",n)&&n==UINT64_MAX);
+  assert(!sdUint("18446744073709551616",n)&&!sdUint("-1",n));
+  uint8_t bytes[]={0,0x12,0xff};char hex[7];assert(sdHex(hex,sizeof(hex),bytes,3)==6&&!strcmp(hex,"0012ff"));
+  char reply[64]="#UPSD 1234abcd INFO 100 20 -";assert(sdFinish(reply,sizeof(reply),strlen(reply))>0&&strstr(reply," crc="));
   char line[192];
   assert(upFormat(line,sizeof(line),"SMC",0xe089,0,1200,12,0,0x0123456789abcdefull)>0);
   assert(strstr(line,"boot=0123456789abcdef crc="));

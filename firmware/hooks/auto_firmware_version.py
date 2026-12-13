@@ -5,7 +5,7 @@ import re
 Import("env")
 
 # Build in a parent repository without depending on git tags.
-version = os.environ.get("UPSTATION_FW_VERSION", "0.2.0-upstation-dev")
+version = os.environ.get("UPSTATION_FW_VERSION", "0.3.0-upstation-dev")
 if not re.fullmatch(r"[A-Za-z0-9._-]+", version):
     raise ValueError("Invalid firmware version")
 date = datetime.now(timezone.utc).strftime("%Y%m%d")

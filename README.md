@@ -5,7 +5,7 @@ Ferramenta de bancada para captura e interpretação de códigos POST de Xbox On
 ## Branches
 
 - main: protótipo v0.2 preservado.
-- develop: versão experimental v0.5-dev. Não usar em diagnóstico definitivo até validação.
+- develop: versão experimental v0.7-dev. Não usar em diagnóstico definitivo até validação.
 
 ## Uso
 
@@ -33,6 +33,6 @@ O workflow gera UF2 e checksums como artifacts (se o build concluir). O primeiro
 
 ## Escopo
 
-Captura POST, buffer ampliado e contador de perdas, CRC, identificação de boot, ACK individual, tempo monotônico, salvamento automático no PC quando o aplicativo confirmar a escrita e microSD opcional em modo autônomo. Sem analisador lógico ou medição de tensões. Falhas, duplicatas e lacunas são possíveis; preservar logs brutos e validar hipóteses por modelo. O gerenciador SD via USB e banco de reparos confirmados são etapas futuras.
+Captura POST, buffer ampliado e contador de perdas, CRC, identificação de boot, ACK individual, tempo monotônico, salvamento automático no PC quando o aplicativo confirmar a escrita e microSD opcional em modo autônomo. Sem analisador lógico ou medição de tensões. Falhas, duplicatas e lacunas são possíveis; preservar logs brutos e validar hipóteses por modelo. Gerenciador microSD experimental via USB (listar, abrir/analisar, baixar e excluir arquivos POST); banco de reparos confirmados permanece como etapa futura. Consulte docs/sd-manager.md.
 
 Referências: https://github.com/xboxoneresearch/PicoDurangoPOST ; https://github.com/xboxoneresearch/errorcodes ; https://errors.xboxresearch.com/

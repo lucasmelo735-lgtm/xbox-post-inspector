@@ -17,3 +17,7 @@ Usar módulo SPI de lógica 3,3 V, cartão FAT32 e fonte dimensionada para picos
 Referência SDK: https://arduino-pico.readthedocs.io/en/latest/fs.html ; https://github.com/earlephilhower/arduino-pico/discussions/3185 (SPI1/SdFat).
 
 **Não validado em hardware.** Testar montagem, ausência do cartão, PC→SD, SD→PC, erros de escrita, consumo e integridade do arquivo após perda de energia.
+
+### Acesso USB
+
+Com firmware UPStation SD 0.3.0 e aplicativo v0.7-dev, use Configurações → Gerenciador microSD. Não é necessário retirar o cartão. Abrir/baixar arquivo ativo sincroniza e fecha o log; se o tamanho mudou após listar, atualize e tente novamente. Não é possível excluir arquivo em gravação. Veja ../docs/sd-manager.md.

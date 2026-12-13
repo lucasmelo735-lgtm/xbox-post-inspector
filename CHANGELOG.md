@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7-dev — gerenciador microSD experimental
+
+- Listagem paginada, capacidade, abertura com análise isolada, download e exclusão confirmada por USB serial.
+- Blocos de 1024 bytes com CRC, identificação de requisição/boot, verificação de tamanho e cancelamento.
+- Encerramento seguro do arquivo ativo antes de leitura; gravação seguinte inicia outro arquivo. Não apaga arquivo ativo.
+- Respostas do gerenciador separadas da captura e dos ACKs POST; limites web de 8 MiB para análise e 32 MiB para download.
+- Validação física e testes de integração USB/microSD pendentes.
+
+## 0.6-dev
+
+- Tela principal simplificada, opções avançadas recolhidas e captura iniciada ao conectar.
+
 ## 0.5-dev — integridade experimental
 
 - CRC32 por quadro, identificador de boot e ACK individual no lugar do cumulativo.

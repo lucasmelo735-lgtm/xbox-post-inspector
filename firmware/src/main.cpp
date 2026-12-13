@@ -288,6 +288,11 @@ void setup() {
     // cross-thread message the REPL "i2c0" command uses means this works
     // regardless of whether core1 has started running setup1() yet - the
     // message just waits in the mailbox until loop1() picks it up.
+    // Never restore an I2C mapping that would drive the SD SPI pins.
+    if(UPSTATION_HAS_SD && (cfg.getXboxSdaPin()==8 || cfg.getXboxSclPin()==9)) {
+        cfg.setXboxI2CPins(PIN_SDA_XBOX,PIN_SCL_XBOX);
+        Serial.println("SD build: restored default Xbox I2C pins");
+    }
     sendMessageToCore1(packSetI2C0PinsMsg(cfg.getXboxSdaPin(), cfg.getXboxSclPin()));
 
     if (runtimeState.begin()) {

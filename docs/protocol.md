@@ -17,3 +17,7 @@ SMC: 0xe089 (+0.000 mS) [UP1 seq=1 us=123456 dropped=0 boot=0123456789abcdef crc
 - Não é um protocolo de segurança/autenticação. Não garante zero perda em queda de energia, overflow, I2C incompleto ou falha física.
 
 Fonte da identidade de boot RP2040: https://arduino-pico.readthedocs.io/en/latest/rp2040.html (hwrand32). Validar fisicamente USB, cartão e I2C antes de uso real.
+
+## Gerenciador microSD (firmware 0.3.0, aplicativo v0.7-dev)
+
+A extensão `sdmgr=1` no anúncio READY habilita o gerenciador. Ver [protocolo e operação](sd-manager.md). Respostas #UPSD têm CRC próprio, são multiplexadas pela serial e não entram no log POST nem geram ACK.
